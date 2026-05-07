@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Which of Which?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- ░░ AMBIENT BACKGROUND ░░ -->
+  <canvas id="particles-canvas"></canvas>
+  <div class="noise-overlay"></div>
+  <div class="shimmer-overlay" id="shimmer"></div>
+
+  <!-- ══════════════ SCREEN: WELCOME ══════════════ -->
+  <div class="screen active" id="screen-welcome">
+    <div class="welcome-wrap">
+      <div class="welcome-badge">Media Literacy · Grade 7</div>
+      <div class="welcome-rabbit" id="welcome-rabbit">🐇</div>
+      <h1 class="welcome-title">Which<br/>of Which?</h1>
+      <p class="welcome-sub">Journalistic vs. Non-Journalistic Text</p>
+      <p class="welcome-q">Are you ready to begin the activity?</p>
+      <div class="welcome-btns">
+        <button class="btn btn-yes" onclick="goTo('screen-instructions')">
+          <span class="btn-icon">✓</span> Yes, I'm Ready!
+        </button>
+        <button class="btn btn-no" onclick="goTo('screen-no')">
+          <span class="btn-icon">✗</span> Not Yet
+        </button>
+      </div>
+    </div>
+    <!-- decorative elements -->
+    <div class="deco-ring deco-ring--1"></div>
+    <div class="deco-ring deco-ring--2"></div>
+    <div class="deco-line deco-line--left"></div>
+    <div class="deco-line deco-line--right"></div>
+  </div>
+
+  <!-- ══════════════ SCREEN: NO ══════════════ -->
+  <div class="screen" id="screen-no">
+    <div class="modal-card modal-card--red">
+      <div class="modal-icon">🐇</div>
+      <h2 class="modal-title" style="color:#ff8a8a">Don't run away!</h2>
+      <p class="modal-body">The rabbit is waiting for you.<br/>Come back when you're ready.</p>
+      <button class="btn btn-ghost" onclick="goTo('screen-welcome')">← Go Back</button>
+    </div>
+  </div>
+
+  <!-- ══════════════ SCREEN: INSTRUCTIONS ══════════════ -->
+  <div class="screen" id="screen-instructions">
+    <div class="modal-card modal-card--purple">
+      <div class="inst-eyebrow">📋 Before We Begin</div>
+      <h2 class="modal-title">Listen up, class!</h2>
+      <ul class="inst-list">
+        <li>
+          <div class="inst-num">1</div>
+          <div class="inst-text">I'll show you a flashcard — an <strong>image</strong> on the left and a <strong>media type name + sample text</strong> on the right. Study it carefully!</div>
+        </li>
+        <li>
+          <div class="inst-num">2</div>
+          <div class="inst-text">I'll call on someone to answer: is it a <strong>Journalistic Text</strong> or a <strong>Non-Journalistic Text</strong>?</div>
+        </li>
+        <li>
+          <div class="inst-num">3</div>
+          <div class="inst-text">After you answer, I'll flip the card. The correct answer appears — plus a bonus explanation!</div>
+        </li>
+      </ul>
+      <button class="btn btn-primary btn-fullwidth" onclick="startGame()">🐇 &nbsp;Let's Begin!</button>
+    </div>
+  </div>
+
+  <!-- ══════════════ SCREEN: GAME ══════════════ -->
+  <div class="screen" id="screen-game">
+
+    <!-- top bar -->
+    <div class="topbar">
+      <div class="topbar-title">Which of Which?</div>
+      <div class="topbar-dots" id="dot-row"></div>
+      <div class="topbar-counter" id="card-counter">1 / 5</div>
+    </div>
+    <div class="topbar-progress">
+      <div class="topbar-progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- card stage -->
+    <div class="stage">
+      <div class="fc-scene">
+        <div class="fc" id="flashcard">
+
+          <!-- ▸ FRONT -->
+          <div class="fc-face fc-front">
+            <div class="fc-photo" id="card-photo-area"></div>
+            <div class="fc-info">
+              <span class="fc-eyebrow" id="card-eyebrow">TYPE</span>
+              <h2 class="fc-title"    id="card-title">TITLE</h2>
+              <div class="fc-divider"></div>
+              <p class="fc-subhead"   id="card-subhead">Subheading goes here.</p>
+              <div class="fc-matter-box">
+                <p class="fc-matter"  id="card-matter">Matter goes here.</p>
+              </div>
+              <div class="fc-flip-hint">↩ flip to reveal</div>
+            </div>
+          </div>
+
+          <!-- ▸ BACK -->
+          <div class="fc-face fc-back">
+            <!-- answer reveal top half -->
+            <div class="fc-back-top">
+              <p class="back-eyebrow">The Answer is…</p>
+              <h2 class="back-answer"><span class="typed" id="typed-answer"></span></h2>
+              <div class="back-badge" id="back-badge">
+                <span id="back-badge-text"></span>
+              </div>
+            </div>
+            <!-- explanation tile bottom half -->
+            <div class="back-explain" id="back-explain">
+              <div class="back-explain-icon" id="back-explain-icon">📖</div>
+              <p class="back-explain-text" id="back-explain-text"></p>
+            </div>
+          </div>
+
+        </div><!-- /.fc -->
+      </div><!-- /.fc-scene -->
+    </div><!-- /.stage -->
+
+    <!-- controls -->
+    <div class="game-controls">
+      <button class="btn btn-flip" id="btn-flip" onclick="flipCard()">
+        <span class="btn-flip-icon">↩</span> Flip Card
+      </button>
+      <button class="btn btn-next" id="btn-next" onclick="nextCard()">
+        Next Card <span>→</span>
+      </button>
+    </div>
+
+  </div><!-- /#screen-game -->
+
+  <!-- ══════════════ SCREEN: END ══════════════ -->
+  <div class="screen" id="screen-end">
+    <div class="modal-card modal-card--gold">
+      <div class="modal-icon trophy-icon">🏆</div>
+      <h2 class="modal-title" style="color:#f0c94a">Activity Complete!</h2>
+      <p class="modal-body">
+        Amazing work, everyone! 🎉<br/><br/>
+        <strong style="color:#fff">Journalistic texts</strong> — fact-based, verified, timely, and written for the public.<br/><br/>
+        <strong style="color:#fff">Non-Journalistic texts</strong> — personal, creative, or made for entertainment.
+      </p>
+      <button class="btn btn-primary btn-fullwidth" onclick="restartGame()">
+        🐇 &nbsp;Play Again (Shuffled)
+      </button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
